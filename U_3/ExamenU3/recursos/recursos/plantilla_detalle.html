@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Alquiler / Reserva</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 25px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #1a252f;
+            margin-top: 0;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            font-size: 22px;
+        }
+
+        /* Panel informativo del elemento seleccionado */
+        .panel-info {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px 18px;
+            border-radius: 6px;
+            margin-bottom: 22px;
+            font-size: 14px;
+            color: #334155;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .panel-info div strong {
+            color: #0f172a;
+        }
+
+        /* Formulario */
+        .campo-formulario {
+            margin-bottom: 16px;
+        }
+
+        .campo-formulario label {
+            display: block;
+            font-weight: 600;
+            color: #334155;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .campo-formulario input[type="text"],
+        .campo-formulario input[type="date"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 12px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            outline: none;
+            background-color: #ffffff;
+        }
+
+        .campo-formulario input:focus {
+            border-color: #007bff;
+        }
+
+        .campo-formulario input[readonly],
+        .campo-formulario input[disabled] {
+            background-color: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .fila-fechas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Botonera */
+        .grupo-botones {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .btn-confirmar {
+            background-color: #16a34a;
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-confirmar:hover {
+            background-color: #15803d;
+        }
+
+        .btn-cancelar-operacion {
+            background-color: #dc2626;
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-cancelar-operacion:hover {
+            background-color: #b91c1c;
+        }
+
+        .btn-volver {
+            display: inline-block;
+            background-color: #e2e8f0;
+            color: #334155;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-volver:hover {
+            background-color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Detalle del Elemento</h1>
+
+    <!-- DATOS INFORMATIVOS DEL VEHÍCULO / LIBRO SELECCIONADO -->
+    <div class="panel-info">
+        <div><strong>Código / ISBN:</strong> Dato 1</div>
+        <div><strong>Marca / Autor:</strong> Dato 2</div>
+        <div><strong>Modelo / Título:</strong> Dato 3</div>
+        <div><strong>Año / Extra:</strong> Dato 4</div>
+    </div>
+
+    <!-- FORMULARIO DE ALQUILER / RESERVA -->
+    <form action="" method="POST">
+        <!-- Campo oculto para identificar el elemento y la acción -->
+        <input type="hidden" name="id_elemento" value="">
+
+        <div class="campo-formulario">
+            <label for="nombre_usuario">Nombre del Cliente / Socio:</label>
+            <input type="text" name="nombre_usuario" id="nombre_usuario" placeholder="Introduce nombre completo" value="" required>
+        </div>
+
+        <div class="fila-fechas">
+            <div class="campo-formulario">
+                <label for="fecha_inicio">Fecha de inicio:</label>
+                <input type="date" name="fecha_inicio" id="fecha_inicio" value="" required>
+            </div>
+
+            <div class="campo-formulario">
+                <label for="fecha_fin">Fecha de fin / devolución:</label>
+                <input type="date" name="fecha_fin" id="fecha_fin" value="">
+            </div>
+        </div>
+
+        <div class="grupo-botones">
+            <!-- Mostrar este botón si el elemento ESTÁ disponible -->
+            <button type="submit" name="accion" value="confirmar" class="btn-confirmar">
+                Confirmar Alquiler / Reserva
+            </button>
+
+            <!-- Mostrar este botón si el elemento NO está disponible -->
+            <!--
+            <button type="submit" name="accion" value="cancelar" class="btn-cancelar-operacion">
+                Cancelar Alquiler / Reserva
+            </button>
+            -->
+
+            <a href="listado.html" class="btn-volver">Volver al listado</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>
