@@ -1,47 +1,31 @@
-
 <?php
-// Array multidimensional con escudo, año de fundación, entrenador y sub-array de jugadores
-$liga = [
-    "Real Betis" => [
-        "escudo"     => "escudos/betis.png",
-        "fundacion"  => 1907,
-        "entrenador" => "Manuel Pellegrini",
-        "cantidadJugadores" => 5,
-        "jugadores"  => [
-            "Isco Alarcón" => ["posicion" => "Centrocampista", "dorsal" => 22],
-            "Antony"  => ["posicion" => "Delantero",      "dorsal" => 7],
-            "Marc Bartra"  => ["posicion" => "Defensa",        "dorsal" => 5],
-            "Hector Bellerín"  => ["posicion" => "Defensa",        "dorsal" => 2],
-            "Álvaro Valles"    => ["posicion" => "Portero",        "dorsal" => 1]
-        ],
-    ],
-    "Sevilla FC" => [
-        "escudo"     => "escudos/sevilla.png",
-        "fundacion"  => 1890,
-        "entrenador" => "Luis García",
-        "cantidadJugadores" => 4,
-        "jugadores"  => [
-            "Robbie Ure" => ["posicion" => "Delantero", "dorsal" => 9],
-            "Kike Salas"       => ["posicion" => "Defensa",   "dorsal" => 4],
-            "Peque"     => ["posicion" => "Delantero", "dorsal" => 10],
-            "Odysseas"      => ["posicion" => "Portero",   "dorsal" => 1]
-        ]
-    ],
-    "Villarreal CF" => [
-        "escudo"     => "escudos/villarreal.png",
-        "fundacion"  => 1923,
-        "entrenador" => "Íñigo Pérez",
-        "cantidadJugadores" => 4,
-        "jugadores"  => [
-            "Gerard Moreno" => ["posicion" => "Delantero",      "dorsal" => 7],
-            "Nicolas Pepé"   => ["posicion" => "Centrocampista", "dorsal" => 19],
-            "Juan Foyth"   => ["posicion" => "Defensa",        "dorsal" => 8],
-            "Alberto Moleiro"    => ["posicion" => "Centrocampista", "dorsal" => 10]
-        ]
-    ]
-];
+include "datos_equipos.php";
+/** @var array $liga */
 
-?>
+$orden = $_POST['orden'] ?? "nombre_asc";
+
+if($orden == "nombre_asc") {
+    ksort($liga); //ksort
+} elseif ($orden =="nombre_desc" ) {
+    krsort($liga); //krsort
+} elseif($orden =="jug_desc"){
+    uasort($liga, function($a, $b) {
+        return count($b['jugadores']) <=> count($a['jugadores']);
+    });
+} elseif($orden == "jug_asc") {
+    uasort($liga, function($a, $b) {
+        return count($a['jugadores']) <=> count($b['jugadores']);
+    });
+} elseif($orden == "fund_asc") {
+    uasort($liga, function($a, $b) {
+        return $a['fundacion'] <=> $b['fundacion'];
+    });
+} elseif($orden == "fund_desc") {
+    uasort($liga, function($a, $b) {
+        return $b['fundacion'] <=> $a['fundacion'];
+    });
+}
+ ?>
 
 <!DOCTYPE html>
 <html lang="es">
@@ -181,34 +165,49 @@ $liga = [
 
 <div class="container">
     <h1>Listado de equipos</h1>
-    <p class="descripcion">Selecciona un equipo para consultar su plantilla de jugadores:</p>
+    <p class="descripcion">Equipos de la liga</p>
 
     <!-- Si tu ejercicio requiere un filtro en esta página, inclúyelo aquí dentro de <div class="caja-filtro"> -->
+        <!--ORDENACIÓN BLOQUE HECHO-->
+    <div >
+        <form action= "equipos.php" method="POST" class="caja-filtro">
+                        
+            <label for="orden">Criterio de ordenación:</label>
+            
+            <select name="orden" id="orden" onchange="this.form.submit()">
+               
+                <option value="nombre_asc" <?php if($orden == "nombre_asc") {echo "selected";} ?> >Nombre (A-Z)</option>
+                <option value="nombre_desc" <?php if($orden == "nombre_desc"){ echo "selected";} ?> >Nombre (Z-A)</option>
+                <option value="jug_desc" <?php if($orden == "jug_desc") { echo "selected";} ?> >Mayor cantidad primero</option>
+                <option value="jug_asc" <?php if($orden == "jug_asc"){ echo "selected";} ?> >Menor cantidad primero</option>
+                <option value="fund_asc" <?php if($orden == "fund_asc"){ echo "selected";} ?> >Año fundación ASC</option>
+                <option value="fund_desc" <?php if($orden == "fund_desc"){ echo "selected";} ?> >Año fundación DESC</option>
 
-    <?php
-    foreach($liga as $equipo => $elementos){
+            </select>
 
-    ?>
-    <div class="tarjeta-item">
-        <form action="jugadores.php" method="POST">
+            <button type="submit">Filtrar</button>
 
-        <img src="<?php echo $elementos['escudo']; ?>" alt="Imagen elemento 1" class="item-imagen" name="imagen" value="<?php echo $elementos['escudo'] ?>" >
-
-            <input type="hidden" name="seleccion" value="Elemento 1">
-
-            <button type="submit" class="item-titulo-btn" name="equipo" value="4"><?php echo $equipo ?></button>
-            <div class="item-subtitulo">Fundación: <?php echo $elementos['fundacion'] ?> </div>
         </form>
-        <span class="item-contador"><?php echo $elementos['cantidadJugadores'] ?> jugadores</span>
     </div>
-    <?php
-    }
-    ?>
-    
 
 
+    <?php foreach ($liga as $nombre => $datos) { ?>
+    <div class="tarjeta-item">
+        <img src="<?php echo $datos['escudo']; ?>" alt="Imagen del equipo <?php echo $nombre; ?>" class="item-imagen">
+        
+        <form action="detalle.php" method="POST" class="item-form">
+            
+            <input type="hidden" name="seleccion" value="<?php echo $nombre; ?>"> <!--A detalle.php se manda $_POST['seleccion']-->
+            <button type="submit" class="item-titulo-btn"> <?php echo $nombre; ?> </button>
+            <div class="item-subtitulo"> Año de fundación: <?php echo $datos['fundacion']; ?> · Entrenador: <?php echo $datos['entrenador']; ?> </div>
+        
+        </form>
+        
+        <span class="item-contador"><?php echo count($datos['jugadores']); ?> Jugadores</span><!--Contar-->
+    </div>
+    <?php } ?>
+   
 </div>
 
 </body>
-</html>    
-<!-- para espacios en blanco htmlspecialchars()-->
+</html>

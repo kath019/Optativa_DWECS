@@ -1,12 +1,30 @@
 <?php
-if($_SERVER["REQUEST_METHOD"] !=="POST"){
-    $error ="No se han recibido datos del formulario";
-} 
+include "datos_equipos.php";
+/** @var array $liga */
 
-$imagen = $_POST["imagen"];
+// PARA VER DE QUÉ ELEMENTO DEL ARRAY VIENEN LOS DATOS
+//< ? php echo "<pre>"; print_r($_POST); echo "</pre>"; ? >
 
+// 1. ¿Ha llegado algo y es un equipo que existe?
+if (!isset($_POST['seleccion']) || !array_key_exists($_POST['seleccion'], $liga)) {
+    header("Location: equipos.php"); //header redirige a...
+    exit;
+}
+
+//2. guardo el nombre y busco los datos de ESE equipo
+$nombre = $_POST['seleccion'];
+$equipo = $liga[$nombre];
+$posiciones = array_unique(array_column($equipo['jugadores'], 'posicion'));
+?>
+<!-- Variable posiciones para el filtrado por categoria/posicion-->
+<!-- para ver en pantalla las opciones de filtrado< ?php print_r($posiciones); ?>-->
+
+<?php 
+$filtro = $_POST['posicion'] ?? "Todas";
 
 ?>
+
+
 
 <!DOCTYPE html>
 <html lang="es">
@@ -186,40 +204,72 @@ $imagen = $_POST["imagen"];
 <body>
 
 <div class="container">
+
     <!-- CABECERA DEL ELEMENTO SELECCIONADO -->
     <div class="cabecera-detalle">
-        <img src="" alt="Imagen" class="cabecera-imagen">
-        <h1>Plantilla: </h1>
+        <img src="<?php echo $equipo['escudo']; ?>" alt="Imagen" class="cabecera-imagen">
+        <h1><?php echo $nombre; ?></h1>
     </div>
 
     <!-- PANEL DE METADATOS -->
     <div class="panel-info">
-        <div><strong>Año de fundación:</strong> Valor 1</div>
-        <div><strong>Entrenador:</strong> Valor 2</div>
+        <div><strong>Año fundación: </strong><?php echo $equipo['fundacion']; ?></div>
+        <div><strong>Entrenador:</strong> <?php echo $equipo['entrenador']; ?></div>
     </div>
 
-    <!-- Si tu ejercicio requiere un filtro en esta página, inclúyelo aquí dentro de <div class="caja-filtro"> -->
+    <!--FILTRADO BLOQUE HECHO-->
+    <div >
+        <form action= "detalle.php" method="POST" class="caja-filtro">
+            
+            <input type="hidden" name="seleccion" value="<?php echo $nombre; ?>">
+            
+            <label for="posicion">Posición:</label>
+            
+            <select name="posicion" id="posicion">
+               
+                <option value="Todas">Todas</option>
 
-    <h2 class="subtitulo-seccion">Jugadores Inscritos</h2>
+                <?php foreach ($posiciones as $pos) { ?> <!-- $filtro esta declarado arriba, despues de esta parte, ve a la tabla-->
+                    <option value="<?php echo $pos; ?>" <?php if($filtro == $pos) {echo "selected"; } ?>><?php echo $pos; ?></option>
+                <?php } ?>
+                
+            </select>
+
+            <button type="submit">Filtrar</button>
+
+        </form>
+    </div>
+
+    <h2 class="subtitulo-seccion">Jugadores</h2>
+
 
     <!-- OPCIÓN A DE PRESENTACIÓN: TABLA -->
     <table>
         <thead>
             <tr>
-                <th>NOMBRE</th>
-                <th>POSICIÓN</th>
-                <th>DORSAL</th>
+                <th>Nombre</th>
+                <th>Posición</th>
+                <th>Dorsal</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody>                
+            <?php 
+            $hayJugadores = false;
+            foreach($equipo['jugadores'] as $jugador => $datosJugador ) { 
+                    if ($filtro == "Todas" || $filtro == $datosJugador['posicion']) {
+                        $hayJugadores = true;
+                    ?>
             <tr>
-                <td>Dato 1</td>
-                <td><span class="etiqueta-badge">Categoría</span></td>
-                <td>Dato 3</td>
-            </tr>
+                <td><?php echo $jugador; ?></td>
+                <td><span class="etiqueta-badge"><?php echo $datosJugador['posicion']; ?></span></td>
+                <td><?php echo $datosJugador['dorsal']; ?></td>
+            </tr>                
+            <?php }} ?>
         </tbody>
     </table>
-
+    <?php if (!$hayJugadores) { ?>
+        <p class="mensaje-vacio">No hay jugadores en esa posición.</p>
+    <?php } ?>
     <!-- OPCIÓN B DE PRESENTACIÓN: LISTA
     <ul class="lista-detalle">
         <li>
@@ -234,3 +284,4 @@ $imagen = $_POST["imagen"];
 
 </body>
 </html>
+<!--para que filtre sin pulsar el botón, se añade onchange="this.form.submit()" al <select> -->
